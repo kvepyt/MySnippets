@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load my_tags %}
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col text-center">
+                <h1>{{ pagename }}</h1>
+                <hr>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <h2>Добро пожаловать {{request.user.username}}!</h2>
+                <hr>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <table class="table table-striped">
+                    <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Название</th>
+                        <th scope="col">Язык</th>
+                        <th scope="col">Дата создания</th>
+                        <th scope="col">Действия</th>
+                        <th scope="col">Пользователь</th>
+                        <th scope="col">Тип</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {%for snippet in snippets %}
+                    <tr>
+                        <td scope="row">{{snippet.id}}</td>
+                        <td>
+                            <a href= {% url "snippet-detail" snippet.id %} >{{snippet.name}}</a>
+                            &nbsp;
+                            {% if snippet.user == request.user %}
+                                <a href= {% url "snippet-edit" snippet.id %} >
+                                    <i style="color: blue;" class="bi bi-pen"></i>
+                                    </a>
+                                &nbsp;
+                                    <a href= {% url "snippet-delete" snippet.id %} >
+                                    <i style="color: red;" class="bi bi-trash"></i>
+                                    </a>
+                            {% endif %}
+                        </td>
+
+                        <td>{{snippet.lang}}</td>
+                        <td>{{snippet.creation_date | date:"d F Y H:m"}}</td>
+                        <td>
+                            {% if snippet.user == request.user %}
+                                <div style="display: flex; flex-direction: row; ">
+                                    <a href="{% url "snippet-edit" snippet.id %}" class="btn btn-primary">Edit</a>
+                                    &nbsp;&nbsp;
+                                    <form action="{% url "snippet-delete" snippet.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ snippet.user.username |is_empty:"аноним" }}
+                        </td>
+                        <td>
+                            {%if snippet.public%}
+                                Публичный
+                            {% else %}
+                                Приватный
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {%empty%}
+                        <tr>
+                            <td colspan="4"> Нет доступных сниппетов! </td>
+                            </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div align="right">
+                    <i style="color: gray;">Всего сниппетов: {{ snippets.count }} </i>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
